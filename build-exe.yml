@@ -1,0 +1,23 @@
+name: Build Windows EXE
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pyinstaller
+      - run: python -m unittest tests
+      - run: >
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name KarachiJudoAcademy --icon assets/icon.ico
+          --add-data "assets/icon.ico;assets" app.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KarachiJudoAcademy-windows
+          path: dist/KarachiJudoAcademy.exe
